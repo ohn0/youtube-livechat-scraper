@@ -7,10 +7,21 @@ import livechat_scraper.constants.scraper_constants as cons
 class OutputGenerator:
     """class that handles converting scraped content to a specified 
     output type and generating the output file."""
-    def __init__(self, file_name=None):
+    def __init__(self, file_name=None, output_path=None):
         if file_name is None:
             self.output_name = uuid.uuid4().hex
-        self.output_name = file_name
+        else:
+            self.output_name = file_name
+        if output_path is None:
+            self.output_path = ''
+        else:
+            self.output_path = output_path
+
+    def __get_full_path(self, file_name: str) -> str:
+        """Get the full file path including output_path if specified."""
+        if self.output_path:
+            return f'{self.output_path}/{file_name}'
+        return file_name
 
     def generate(self, content, output_type):
         """public method to generate the output, given the scraped content."""
@@ -24,7 +35,7 @@ class OutputGenerator:
             print("unable to generate output, invalid output type")
 
     def __generate_clean_dataset(self, dataset):
-        file_name = self.output_name+".txt"
+        file_name = self.__get_full_path(self.output_name + ".txt")
         result_set = []
         with open(file_name, 'w', encoding='utf-8') as writer:
             for content in dataset:
@@ -45,11 +56,12 @@ class OutputGenerator:
 
     def __generate_json_dataset(self, dataset):
         dataset = json.dumps(dataset)
-        file_name = self.output_name+".json"
+        file_name = self.__get_full_path(self.output_name + ".json")
         with open(file_name, 'w', encoding='utf-8') as json_writer:
             json_writer.write(dataset)
 
     def __generate_raw(self, content):
         json_content = json.dumps(content)
-        with open(self.output_name+".txt", 'w+', encoding='utf-8') as writer:
+        file_name = self.__get_full_path(self.output_name + ".txt")
+        with open(file_name, 'w+', encoding='utf-8') as writer:
             writer.write(json_content)
